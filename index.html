@@ -1,85 +1,236 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1a17">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Kumanda</title>
 <style>
-:root{--bg:#0f1a17;--surface:#17251f;--raised:#1f3129;--line:#2a3f36;--text:#eef4ee;--muted:#93a89c;--gold:#ffcf5a;--good:#5fd38d;--bad:#ff8f86;--radius:16px}
+:root{--bg:#0f1a17;--surface:#17251f;--raised:#1f3129;--line:#2a3f36;--text:#eef4ee;--muted:#93a89c;--gold:#ffcf5a;--good:#5fd38d;--bad:#ff8f86;--radius:16px;--tabs:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-h1{font-size:20px;margin:0;letter-spacing:.2px}
-.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.dot{width:9px;height:9px;border-radius:50%;background:#55625c;flex:none}
+main{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(var(--tabs) + 28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:20px;margin:0}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;text-align:right;max-width:70%;color:var(--muted);background:none;border:0;padding:6px 0;min-height:0}
+.dot{width:9px;height:9px;border-radius:50%;background:#55625c;flex:none;transition:background .2s}
 .dot.on{background:var(--good);box-shadow:0 0 0 4px rgba(95,211,141,.15)}
 .dot.wait{background:var(--gold)}
-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
-.row{display:flex;gap:10px}
-input{flex:1;min-width:0;background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:20px;letter-spacing:.3em;text-transform:uppercase;font-weight:700}
-input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
-button.primary{background:var(--gold);color:#2b2110;border-color:transparent;font-weight:700}
-button:disabled{opacity:.45}
+section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+input[type=text]{flex:1;min-width:0;background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:20px;letter-spacing:.3em;text-transform:uppercase;font-weight:700}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
+button.primary,button.on{background:var(--gold);color:#2b2110;border-color:transparent;font-weight:700}
+button.good{background:rgba(95,211,141,.18);border-color:rgba(95,211,141,.5)}
+button.bad{background:rgba(255,143,134,.14);border-color:rgba(255,143,134,.45)}
+button.small{min-height:34px;padding:4px 10px;font-size:13px;border-radius:10px}
 .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.live{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
 .quiz{border-color:rgba(255,207,90,.5);background:linear-gradient(180deg,#2a2a17,#1b2419)}
-.quiz p{margin:0 0 12px;font-size:17px}
-.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--raised);margin-top:8px;color:var(--muted)}
+.quiz p{margin:0 0 10px;font-size:17px}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .25s linear}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:10px;margin-top:8px;color:var(--muted)}
 .opt b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:13px;flex:none}
 .opt.right{background:rgba(95,211,141,.16);color:var(--text);outline:2px solid var(--good)}
 .opt.right b{background:var(--good);color:#0d2416}
-.player{padding:12px 0;border-top:1px solid var(--line)}
-.player:first-of-type{border-top:0;padding-top:0}
-.who{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.opt.armed{outline:2px dashed var(--gold);color:var(--text)}
+.player{padding:14px 0;border-top:1px solid var(--line)}
+.player:first-child{border-top:0;padding-top:0}
+.who{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px}
 .who strong{font-size:17px}
-.who span{font-size:13px;color:var(--muted)}
+.who span{font-size:13px;color:var(--muted);white-space:nowrap}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--muted);vertical-align:2px}
 .turn{color:var(--gold)!important}
 .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.faces.wide{grid-template-columns:repeat(6,1fr)}
 .faces button{padding:0;font-weight:700;font-size:17px}
-.faces button.set{background:var(--gold);color:#2b2110;border-color:transparent}
-.armed{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--gold)}
-.armed button{min-height:32px;padding:4px 10px;font-size:13px}
+.faces.wide button{font-size:15px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.armedline{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--gold);gap:8px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.switch span{font-size:15px}
+.switch small{display:block;color:var(--muted);font-size:12px}
+.toggle{width:52px;height:30px;border-radius:30px;padding:0;min-height:0;position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .18s,background .18s}
+.toggle[aria-checked=true]{background:rgba(255,207,90,.25);border-color:var(--gold)}
+.toggle[aria-checked=true]::after{transform:translateX(22px);background:var(--gold)}
+.track{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:6px;border-radius:10px}
+.track i{font-style:normal;width:22px;color:var(--muted);font-size:13px;text-align:right}
+.track.now{border-color:var(--gold);color:var(--gold)}
+.now-playing{font-size:18px;font-weight:700;margin:0 0 12px}
+.slider{display:grid;grid-template-columns:80px 1fr 38px;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+.slider output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.pad{min-height:64px;font-size:15px}
+.fate{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .empty{color:var(--muted);font-size:14px;margin:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,26,23,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:0;border-radius:0;min-height:var(--tabs);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--muted);padding:6px 2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--gold)}
+.badge{position:relative}
+.badge::after{content:"";position:absolute;top:10px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabs) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#26392f;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:6;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
  <header>
   <h1>Kumanda</h1>
-  <div class="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Bağlı değil</span></div>
+  <button class="status" id="statusButton" type="button" aria-live="polite" aria-label="Bağlantı durumu, kodu değiştirmek için dokun"><span class="dot" id="dot"></span><span id="statusText">Bağlı değil</span></button>
  </header>
 
  <section id="pairing" aria-labelledby="pairTitle">
   <h2 id="pairTitle">TV kodu</h2>
   <form class="row" id="pairForm">
    <label for="code" hidden>TV kodu</label>
-   <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="K7Q2M" required pattern="[A-Za-z2-9]{5}">
+   <input type="text" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7Q2M" required pattern="[A-Za-z2-9]{5}">
    <button class="primary" type="submit">Bağlan</button>
   </form>
   <p class="hint">Kod, TV'de ana menünün sağ altındaki satırın sonunda # işaretinden sonra yazar.</p>
  </section>
 
+ <div class="live" id="live" hidden></div>
+
  <section id="quizCard" class="quiz" hidden aria-live="assertive">
-  <h2 id="quizTitle">Soru</h2>
+  <div class="row between"><h2 id="quizTitle" style="margin:0 0 10px">Soru</h2><span class="pill" id="quizLeft">15 sn</span></div>
+  <div class="bar"><i id="quizBar"></i></div>
   <p id="quizText"></p>
   <div id="quizOptions"></div>
+  <p class="hint" id="quizHint">Yeşil olan doğru cevap. Bir şıkka iki kez dokunursan TV'de o seçilir.</p>
+  <div class="grid2" style="margin-top:10px">
+   <button type="button" data-cmd='{"t":"time"}'>+10 saniye</button>
+   <button type="button" data-cmd='{"t":"time","end":true}'>Süreyi bitir</button>
+  </div>
+  <div class="grid2" id="botFate" style="margin-top:8px" hidden>
+   <button type="button" class="good" id="botRight">Bot bilsin</button>
+   <button type="button" class="bad" id="botWrong">Bot bilemesin</button>
+  </div>
  </section>
 
- <section id="playersCard" hidden>
-  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
-   <h2 style="margin:0">Sıradaki zar</h2>
-   <button id="refresh" type="button" aria-label="TV durumunu yenile">Yenile</button>
+ <div id="views" hidden>
+  <div data-view="zar">
+   <section>
+    <div class="switch">
+     <span>Ayar kalıcı olsun<small id="keepHint">Kapalı: ayar tek atış sürer, sonra zar normale döner.</small></span>
+     <button type="button" class="toggle" role="switch" aria-checked="false" id="keepToggle" aria-label="Ayar kalıcı olsun"></button>
+    </div>
+   </section>
+   <section>
+    <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Sıradaki zar</h2><button type="button" class="small" id="clearRigs">Hepsini sıfırla</button></div>
+    <div id="players"></div>
+    <p class="hint">Şanslı: o an en ileri götüren sayı gelir (merdivenleri yakalar, kaydıraklardan kaçar). Şanssız: tam tersi.</p>
+   </section>
   </div>
-  <div id="players"></div>
-  <p class="hint">Seçtiğin sayı o oyuncunun sıradaki atışında gelir, sonra normale döner.</p>
- </section>
+
+  <div data-view="soru" hidden>
+   <section>
+    <h2>Soru açılınca</h2>
+    <p class="empty">Bir soru açıldığı an cevap en üstte yeşil görünür ve telefon titrer. Şu an açık soru <span id="noQuiz">yok</span>.</p>
+   </section>
+   <section>
+    <h2>Botların soru şansı</h2>
+    <div id="fates"></div>
+    <p class="hint">Bilsin: bot soruyu her zaman doğru cevaplar. Bilemesin: her zaman yanlış. Normal: kendi bilgisiyle.</p>
+   </section>
+  </div>
+
+  <div data-view="muzik" hidden>
+   <section>
+    <h2>Çalan</h2>
+    <p class="now-playing" id="nowPlaying">—</p>
+    <div class="grid2">
+     <button type="button" id="pauseButton">Durdur</button>
+     <button type="button" data-cmd='{"t":"music","a":"next"}'>Sonraki şarkı</button>
+    </div>
+   </section>
+   <section>
+    <h2>Şarkılar</h2>
+    <div id="tracks"></div>
+   </section>
+   <section>
+    <h2>Ses düzeyi</h2>
+    <label class="slider">Müzik<input type="range" min="0" max="100" step="5" data-level="music"><output></output></label>
+    <label class="slider">Efektler<input type="range" min="0" max="100" step="5" data-level="effects"><output></output></label>
+    <label class="slider">Sunucu<input type="range" min="0" max="100" step="5" data-level="voice"><output></output></label>
+   </section>
+  </div>
+
+  <div data-view="eglence" hidden>
+   <section>
+    <h2>Ses efektleri</h2>
+    <div class="grid3">
+     <button type="button" class="pad" data-fx="win">Zafer</button>
+     <button type="button" class="pad" data-fx="slide">Kaydırak</button>
+     <button type="button" class="pad" data-fx="ladder">Merdiven</button>
+     <button type="button" class="pad" data-fx="boing">Boing</button>
+     <button type="button" class="pad" data-fx="dice">Zar</button>
+     <button type="button" class="pad" data-fx="door">Kapı</button>
+     <button type="button" class="pad" data-fx="lift">Asansör</button>
+     <button type="button" class="pad" data-fx="airbreak">Fren</button>
+     <button type="button" class="pad" data-fx="charm">Kolye</button>
+    </div>
+   </section>
+   <section>
+    <h2>Sunucu</h2>
+    <div class="grid2">
+     <button type="button" data-cmd='{"t":"talk","a":"say"}'>Laf atsın</button>
+     <button type="button" data-cmd='{"t":"talk","a":"hush"}'>Sussun</button>
+    </div>
+   </section>
+   <section>
+    <h2>Ekran</h2>
+    <button type="button" class="pad" style="width:100%" data-cmd='{"t":"confetti"}'>Konfeti patlat</button>
+   </section>
+  </div>
+
+  <div data-view="oyun" hidden>
+   <section>
+    <div class="switch">
+     <span>Hızlı oyun<small>Animasyonlar ve bot sıraları daha çabuk geçer.</small></span>
+     <button type="button" class="toggle" role="switch" aria-checked="false" id="speedToggle" aria-label="Hızlı oyun"></button>
+    </div>
+    <div class="switch" style="margin-top:10px">
+     <span>Yılbaşı teması<small>Kapatınca klasik tahta ve müzik listesi.</small></span>
+     <button type="button" class="toggle" role="switch" aria-checked="true" id="themeToggle" aria-label="Yılbaşı teması"></button>
+    </div>
+   </section>
+   <section>
+    <h2>Bağlantı</h2>
+    <p class="empty" id="linkInfo">—</p>
+    <div class="grid2" style="margin-top:12px">
+     <button type="button" id="refresh">Yenile</button>
+     <button type="button" id="changeCode">Kodu değiştir</button>
+    </div>
+   </section>
+  </div>
+ </div>
 </main>
+
+<nav id="tabs" hidden aria-label="Bölümler"><div role="tablist">
+ <button type="button" role="tab" data-tab="zar" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/></svg>Zar</button>
+ <button type="button" role="tab" data-tab="soru" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg>Soru</button>
+ <button type="button" role="tab" data-tab="muzik" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Müzik</button>
+ <button type="button" role="tab" data-tab="eglence" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Eğlence</button>
+ <button type="button" role="tab" data-tab="oyun" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>Oyun</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
 <script>
 // Küçük MQTT 3.1.1 istemcisi (WebSocket üstünden, QoS 0). TV (eski tarayıcı) ve telefon paneli aynı kodu kullanır; ES5.
 // Kullanım: var link=MiniMqtt(['wss://broker.emqx.io:8084/mqtt'], {onMessage:function(topic,text){}, onState:function(up){}});
@@ -168,15 +319,27 @@ function MiniMqtt(urls, handlers) {
   'use strict';
   const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081'];
   const STORAGE_KEY = 'kumanda-kod';
+  const KEEP_KEY = 'kumanda-kalici';
   const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{5}$/;
   const TV_TIMEOUT_MS = 6000;
+  const STALE_MS = 40000;
+  const MIN_TV_VERSION = [1, 1, 7];
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const SCENES = {home: 'Ana menü', game: 'Oyunda', setup: 'Kurulum', pick: 'Karakter seçimi', intro: 'Tanışma', awards: 'Tören', standings: 'Sıralama', replay: 'Tekrar', sound: 'Ses ayarı'};
+  const MODES = {standart: 'Standart', kaos: 'Kaos', bilgi: 'Bilgi Yarışması', takim: 'Takım', gorev: 'Gizli Görevler', ekspres: 'Ekspres', ters: 'Ters Dünya', gunun: 'Günün Tahtası', izle: 'Botları İzle'};
   const $ = (id) => document.getElementById(id);
 
   let code = '';
   let link = null;
   let state = null;
+  let lastSeen = 0;
   let lastQuizId = null;
+  let quizDeadline = 0;
+  let quizSpan = 15000;
+  let armedOption = -1;
   let answerTimer = 0;
+  let keep = localStorage.getItem(KEEP_KEY) === '1';
+  let activeTab = 'zar';
 
   const topic = (side) => `kg/${code.toLowerCase()}/${side}`;
 
@@ -185,14 +348,27 @@ function MiniMqtt(urls, handlers) {
     $('statusText').textContent = label;
   }
 
-  function send(command) {
-    if (!link || !link.publish(topic('k'), JSON.stringify(command))) setStatus('', 'Aktarıcıya bağlanılamadı, tekrar deneniyor…');
+  function toast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  function send(command, note) {
+    if (!link || !link.publish(topic('k'), JSON.stringify(command))) {
+      setStatus('wait', 'Aktarıcıya bağlanılıyor…');
+      return false;
+    }
+    if (note) toast(note);
+    return true;
   }
 
   function ping() {
     if (!code || !link || !link.connected()) return;
     setStatus('wait', 'TV aranıyor…');
-    send({ t: 'ping' });
+    send({t: 'ping'});
     clearTimeout(answerTimer);
     answerTimer = setTimeout(() => {
       if (!state) setStatus('', 'TV yanıt vermiyor. Oyun açık mı, kod doğru mu?');
@@ -204,7 +380,7 @@ function MiniMqtt(urls, handlers) {
     state = null;
     setStatus('wait', 'Bağlanıyor…');
     link = MiniMqtt(BROKERS, {
-      onState: (up) => { if (up) ping(); else setStatus('', 'Bağlantı koptu, yeniden deneniyor…'); },
+      onState: (up) => { if (up) ping(); else setStatus('wait', 'Bağlantı koptu, yeniden deneniyor…'); },
       onMessage: (_, text) => {
         let message;
         try { message = JSON.parse(text); } catch { return; }
@@ -214,101 +390,220 @@ function MiniMqtt(urls, handlers) {
     link.subscribe(topic('t'));
   }
 
-  function receive(next) {
-    clearTimeout(answerTimer);
-    state = next;
-    setStatus('on', `TV bağlı • v${next.v}`);
-    $('pairing').hidden = true;
-    renderQuiz(next.quiz);
-    renderPlayers(next);
-  }
-
-  function renderQuiz(quiz) {
-    const card = $('quizCard');
-    if (!quiz) { card.hidden = true; lastQuizId = null; return; }
-    if (quiz.id !== lastQuizId && navigator.vibrate) navigator.vibrate([60, 40, 60]);
-    lastQuizId = quiz.id;
-    const player = state.players[quiz.player];
-    $('quizTitle').textContent = `${quiz.kind === 'slide' ? 'Kaydırak sorusu' : 'Bonus soru'} • ${player ? player.name : ''}`;
-    $('quizText').textContent = quiz.text;
-    const list = $('quizOptions');
-    list.replaceChildren(...quiz.options.map((option, index) => {
-      const row = document.createElement('div');
-      row.className = 'opt' + (index === quiz.answer ? ' right' : '');
-      const letter = document.createElement('b');
-      letter.textContent = 'ABCD'[index];
-      row.append(letter, document.createTextNode(option));
-      return row;
-    }));
-    card.hidden = false;
-  }
-
-  function renderPlayers(current) {
-    const [min, max] = current.range;
-    const wrap = $('players');
-    const rows = current.players.map((player, index) => {
-      const row = document.createElement('div');
-      row.className = 'player';
-      const who = document.createElement('div');
-      who.className = 'who';
-      const name = document.createElement('strong');
-      name.textContent = player.name;
-      const info = document.createElement('span');
-      info.textContent = `${player.pos}. kare${player.bot ? ' • bot' : ''}${current.turn === index && current.scene === 'game' ? ' • sırada' : ''}`;
-      if (current.turn === index && current.scene === 'game') info.classList.add('turn');
-      who.append(name, info);
-
-      const faces = document.createElement('div');
-      faces.className = 'faces';
-      for (let value = min; value <= max; value++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = value;
-        button.setAttribute('aria-label', `${player.name} sıradaki zar ${value}`);
-        if (player.rig === value) button.classList.add('set');
-        button.addEventListener('click', () => {
-          button.disabled = true;
-          send({ t: 'rig', k: index, v: player.rig === value ? null : value });
-        });
-        faces.append(button);
-      }
-      row.append(who, faces);
-
-      if (player.rig != null) {
-        const armed = document.createElement('div');
-        armed.className = 'armed';
-        armed.textContent = `Sıradaki atış: ${player.rig}`;
-        const cancel = document.createElement('button');
-        cancel.type = 'button';
-        cancel.textContent = 'İptal';
-        cancel.addEventListener('click', () => send({ t: 'rig', k: index, v: null }));
-        armed.append(cancel);
-        row.append(armed);
-      }
-      return row;
+  function el(tag, props = {}, children = []) {
+    const node = document.createElement(tag);
+    Object.entries(props).forEach(([key, value]) => {
+      if (key === 'class') node.className = value;
+      else if (key === 'text') node.textContent = value;
+      else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+      else node.setAttribute(key, value);
     });
-    wrap.replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('p'), { className: 'empty', textContent: 'Oyuncu yok.' })]));
-    $('playersCard').hidden = false;
+    [].concat(children).forEach((child) => child && node.append(child));
+    return node;
   }
 
-  function start(nextCode) {
-    code = nextCode;
-    localStorage.setItem(STORAGE_KEY, code);
-    connect();
+  function receive(next) {
+    const first = !state;
+    state = next;
+    lastSeen = Date.now();
+    clearTimeout(answerTimer);
+    const outdated = String(next.v).split('.').map(Number).some((n, i, all) => all.slice(0, i).every((m, j) => m === MIN_TV_VERSION[j]) && n < MIN_TV_VERSION[i]);
+    setStatus(outdated ? 'wait' : 'on', outdated ? `TV eski (v${next.v}) • güncelle` : 'TV bağlı • v' + next.v);
+    $('pairing').hidden = true;
+    $('views').hidden = false;
+    $('tabs').hidden = false;
+    $('live').hidden = false;
+    if (first) showTab(activeTab);
+    renderLive();
+    renderQuiz();
+    renderPlayers();
+    renderFates();
+    renderMusic();
+    renderGame();
+  }
+
+  function renderLive() {
+    const s = state, items = [];
+    items.push(['Ekran', SCENES[s.scene] || s.scene]);
+    if (s.scene === 'game') {
+      items.push(['Mod', MODES[s.mode] || s.mode]);
+      const current = s.players[s.turn];
+      if (current) items.push(['Sıra', current.name]);
+      if (s.die) items.push(['Son zar', String(s.die)]);
+    }
+    $('live').replaceChildren(...items.map(([k, v]) => el('span', {class: 'pill'}, [k + ' ', el('b', {text: v})])));
+  }
+
+  function renderQuiz() {
+    const quiz = state.quiz;
+    $('quizCard').hidden = !quiz;
+    $('noQuiz').textContent = quiz ? 'var, en üstte' : 'yok';
+    document.querySelector('[data-tab="soru"]').classList.toggle('badge', !!quiz);
+    if (!quiz) { lastQuizId = null; armedOption = -1; return; }
+    if (quiz.id !== lastQuizId) {
+      lastQuizId = quiz.id;
+      armedOption = -1;
+      quizSpan = 15000;
+      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    quizDeadline = Date.now() + Math.max(0, quiz.ends);
+    quizSpan = Math.max(quizSpan, quiz.ends);
+    const who = state.players[quiz.player];
+    $('quizTitle').textContent = (quiz.kind === 'slide' ? 'Kaydırak sorusu' : 'Merdiven sorusu') + (who ? ' • ' + who.name : '');
+    $('quizText').textContent = quiz.text;
+    $('quizOptions').replaceChildren(...quiz.options.map((option, i) => el('button', {
+      type: 'button',
+      class: 'opt' + (i === quiz.answer ? ' right' : '') + (i === armedOption ? ' armed' : ''),
+      onclick: () => pickOption(i)
+    }, [el('b', {text: LETTERS[i]}), option])));
+    $('quizHint').textContent = armedOption >= 0 ? 'Bir kez daha dokun: TV\'de ' + LETTERS[armedOption] + ' seçilir.' : 'Yeşil olan doğru cevap. Bir şıkka iki kez dokunursan TV\'de o seçilir.';
+    $('botFate').hidden = !quiz.bot;
+  }
+
+  function pickOption(i) {
+    if (armedOption !== i) { armedOption = i; renderQuiz(); return; }
+    armedOption = -1;
+    send({t: 'answer', i}, LETTERS[i] + ' seçildi');
+  }
+
+  function tickQuiz() {
+    if (!state || !state.quiz) return;
+    const left = Math.max(0, quizDeadline - Date.now());
+    $('quizLeft').textContent = Math.ceil(left / 1000) + ' sn';
+    $('quizBar').style.width = Math.min(100, left / quizSpan * 100) + '%';
+  }
+
+  function rigLabel(rig) {
+    if (!rig) return '';
+    const what = rig.mode === 'lucky' ? 'Şanslı' : rig.mode === 'unlucky' ? 'Şanssız' : String(rig.v);
+    return (rig.keep ? 'Sabit: ' : 'Sıradaki atış: ') + what;
+  }
+
+  function rig(k, payload, note) {
+    send(Object.assign({t: 'rig', k, keep}, payload), note);
+  }
+
+  function renderPlayers() {
+    const [lo, hi] = state.range || [1, 6];
+    const box = $('players');
+    if (!state.players.length) { box.replaceChildren(el('p', {class: 'empty', text: 'Oyun başlayınca oyuncular burada görünür.'})); return; }
+    box.replaceChildren(...state.players.map((p, k) => {
+      const faces = [];
+      for (let v = lo; v <= hi; v++) {
+        const active = p.rig && !p.rig.mode && p.rig.v === v;
+        faces.push(el('button', {
+          type: 'button', class: active ? 'on' : '', 'aria-pressed': String(active),
+          'aria-label': `${p.name} zar ${v}`,
+          onclick: () => active ? rig(k, {v: null}, 'İptal edildi') : rig(k, {v}, `${p.name}: ${v}`)
+        }, String(v)));
+      }
+      const chip = (mode, label) => {
+        const active = p.rig && p.rig.mode === mode;
+        return el('button', {type: 'button', class: 'small ' + (active ? 'on' : mode === 'lucky' ? 'good' : 'bad'), 'aria-pressed': String(active),
+          onclick: () => active ? rig(k, {v: null}, 'İptal edildi') : rig(k, {mode}, `${p.name}: ${label}`)}, label);
+      };
+      const isTurn = state.scene === 'game' && k === state.turn;
+      return el('div', {class: 'player'}, [
+        el('div', {class: 'who'}, [
+          el('strong', {}, [p.name, p.bot ? el('span', {class: 'tag', text: 'bot'}) : null]),
+          el('span', {class: isTurn ? 'turn' : '', text: p.pos + '. kare' + (isTurn ? ' • sırada' : '')})
+        ]),
+        el('div', {class: 'faces' + (hi > 6 ? ' wide' : '')}, faces),
+        el('div', {class: 'chips'}, [chip('lucky', 'Şanslı'), chip('unlucky', 'Şanssız')]),
+        p.rig ? el('div', {class: 'armedline'}, [el('span', {text: rigLabel(p.rig)}),
+          el('button', {type: 'button', class: 'small', onclick: () => rig(k, {v: null}, 'İptal edildi')}, 'İptal')]) : null
+      ]);
+    }));
+  }
+
+  function renderFates() {
+    const bots = state.players.map((p, k) => [p, k]).filter(([p]) => p.bot);
+    if (!bots.length) { $('fates').replaceChildren(el('p', {class: 'empty', text: 'Bu oyunda bot yok.'})); return; }
+    $('fates').replaceChildren(...bots.map(([p, k]) => el('div', {class: 'player'}, [
+      el('div', {class: 'who'}, [el('strong', {text: p.name})]),
+      el('div', {class: 'fate'}, [['right', 'Bilsin'], [null, 'Normal'], ['wrong', 'Bilemesin']].map(([v, label]) =>
+        el('button', {type: 'button', class: p.fate === v ? 'on' : '', 'aria-pressed': String(p.fate === v),
+          onclick: () => send({t: 'fate', k, v}, `${p.name}: ${label}`)}, label)))
+    ])));
+  }
+
+  function renderMusic() {
+    const music = state.music;
+    if (!music) return;
+    $('nowPlaying').textContent = music.paused ? 'Müzik durdu' : (music.list[music.current] || '—');
+    $('pauseButton').textContent = music.paused ? 'Devam et' : 'Durdur';
+    $('tracks').replaceChildren(...music.list.map((title, i) => el('button', {
+      type: 'button', class: 'track' + (i === music.current && !music.paused ? ' now' : ''),
+      onclick: () => send({t: 'music', a: 'play', i}, title)
+    }, [el('i', {text: String(i + 1)}), title])));
+    document.querySelectorAll('[data-level]').forEach((input) => {
+      if (document.activeElement === input) return;
+      input.value = music.levels[input.dataset.level];
+      input.nextElementSibling.textContent = input.value;
+    });
+  }
+
+  function renderGame() {
+    $('speedToggle').setAttribute('aria-checked', String(state.speed > 1));
+    $('themeToggle').setAttribute('aria-checked', String(state.theme === 'kis'));
+    $('linkInfo').textContent = `Kod ${code} • TV sürümü ${state.v}`;
+  }
+
+  function showTab(name) {
+    activeTab = name;
+    document.querySelectorAll('[data-view]').forEach((view) => { view.hidden = view.dataset.view !== name; });
+    document.querySelectorAll('[data-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.tab === name)));
+  }
+
+  function setKeep(on) {
+    keep = on;
+    localStorage.setItem(KEEP_KEY, on ? '1' : '0');
+    $('keepToggle').setAttribute('aria-checked', String(on));
+    $('keepHint').textContent = on ? 'Açık: seçtiğin ayar sen iptal edene kadar her atışta geçerli.' : 'Kapalı: ayar tek atış sürer, sonra zar normale döner.';
+  }
+
+  function openPairing() {
+    $('pairing').hidden = false;
+    $('code').value = code;
+    $('code').focus();
   }
 
   $('pairForm').addEventListener('submit', (event) => {
     event.preventDefault();
-    const value = $('code').value.trim().toUpperCase();
+    const value = $('code').value.trim().toUpperCase().replace(/[IO01]/g, (c) => ({I: 'J', O: 'Q', 0: 'Q', 1: 'J'})[c]);
     if (!CODE_PATTERN.test(value)) { setStatus('', 'Kod 5 karakter olmalı'); return; }
-    start(value);
+    code = value;
+    localStorage.setItem(STORAGE_KEY, code);
+    connect();
   });
+  $('statusButton').addEventListener('click', openPairing);
+  $('changeCode').addEventListener('click', openPairing);
   $('refresh').addEventListener('click', ping);
-  $('statusText').addEventListener('click', () => { $('pairing').hidden = false; });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && code) ping(); });
+  $('keepToggle').addEventListener('click', () => setKeep(!keep));
+  $('clearRigs').addEventListener('click', () => send({t: 'rigClear'}, 'Tüm zar ayarları sıfırlandı'));
+  $('speedToggle').addEventListener('click', () => send({t: 'speed', v: state && state.speed > 1 ? 1 : 1.6}));
+  $('themeToggle').addEventListener('click', () => send({t: 'theme'}, 'Tema değişti'));
+  $('pauseButton').addEventListener('click', () => send({t: 'music', a: 'pause', on: !(state && state.music && state.music.paused)}));
+  $('botRight').addEventListener('click', () => state && state.quiz && send({t: 'fate', k: state.quiz.player, v: 'right'}, 'Bot bilecek'));
+  $('botWrong').addEventListener('click', () => state && state.quiz && send({t: 'fate', k: state.quiz.player, v: 'wrong'}, 'Bot bilemeyecek'));
+  document.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+  document.querySelectorAll('[data-cmd]').forEach((button) => button.addEventListener('click', () => send(JSON.parse(button.dataset.cmd), button.textContent.trim())));
+  document.querySelectorAll('[data-fx]').forEach((button) => button.addEventListener('click', () => send({t: 'fx', name: button.dataset.fx}, button.textContent.trim())));
+  document.querySelectorAll('[data-level]').forEach((input) => {
+    input.addEventListener('input', () => { input.nextElementSibling.textContent = input.value; });
+    input.addEventListener('change', () => send({t: 'level', ch: input.dataset.level, v: +input.value}));
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
 
+  setInterval(() => {
+    tickQuiz();
+    if (state && Date.now() - lastSeen > STALE_MS) setStatus('wait', 'TV sessiz. Oyun kapalı olabilir.');
+  }, 250);
+
+  setKeep(keep);
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && CODE_PATTERN.test(saved)) { $('code').value = saved; start(saved); }
+  if (saved && CODE_PATTERN.test(saved)) { code = saved; connect(); }
 })();
 </script>
 </body>
