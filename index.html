@@ -76,14 +76,26 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 .fate{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .empty{color:var(--muted);font-size:14px;margin:0}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,26,23,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-nav button{background:none;border:0;border-radius:0;min-height:var(--tabs);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--muted);padding:6px 2px}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{background:none;border:0;border-radius:0;min-height:var(--tabs);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);padding:6px 2px}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected=true]{color:var(--gold)}
 .badge{position:relative}
 .badge::after{content:"";position:absolute;top:10px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabs) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#26392f;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:6;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.lvl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;margin-left:8px;vertical-align:2px}
+.lvl.gizli{background:rgba(95,211,141,.16);color:var(--good)}
+.lvl.belli{background:rgba(255,143,134,.16);color:var(--bad)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.seg button{min-height:38px;font-size:14px;padding:4px}
+.label{font-size:12px;color:var(--muted);margin:10px 0 0}
+.moves{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:6px}
+.moves button{padding:0;font-weight:700}
+.moves input,.field{width:100%;min-width:0;background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+select.field{appearance:auto}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -130,11 +142,15 @@ nav button[aria-selected=true]{color:var(--gold)}
      <span>Ayar kalıcı olsun<small id="keepHint">Kapalı: ayar tek atış sürer, sonra zar normale döner.</small></span>
      <button type="button" class="toggle" role="switch" aria-checked="false" id="keepToggle" aria-label="Ayar kalıcı olsun"></button>
     </div>
+    <div class="switch" style="margin-top:10px">
+     <span>Doğal görünsün<small>Kalıcı ayar her atışta değil, 10 atışın 6'sında çalışır. Seri şüphe çekmez.</small></span>
+     <button type="button" class="toggle" role="switch" aria-checked="true" id="naturalToggle" aria-label="Doğal görünsün"></button>
+    </div>
    </section>
    <section>
-    <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Sıradaki zar</h2><button type="button" class="small" id="clearRigs">Hepsini sıfırla</button></div>
+    <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Sıradaki zar<span class="lvl gizli">gizli</span></h2><button type="button" class="small" id="clearRigs">Hepsini sıfırla</button></div>
     <div id="players"></div>
-    <p class="hint">Şanslı: o an en ileri götüren sayı gelir (merdivenleri yakalar, kaydıraklardan kaçar). Şanssız: tam tersi.</p>
+    <p class="hint">Şanslı: o an en ileri götüren sayı gelir (merdivenleri yakalar, kaydıraklardan kaçar). Şanssız: tam tersi. Kayır: o oyuncu kalıcı şanslı, diğer herkes kalıcı şanssız olur.</p>
    </section>
   </div>
 
@@ -144,9 +160,38 @@ nav button[aria-selected=true]{color:var(--gold)}
     <p class="empty">Bir soru açıldığı an cevap en üstte yeşil görünür ve telefon titrer. Şu an açık soru <span id="noQuiz">yok</span>.</p>
    </section>
    <section>
-    <h2>Botların soru şansı</h2>
-    <div id="fates"></div>
-    <p class="hint">Bilsin: bot soruyu her zaman doğru cevaplar. Bilemesin: her zaman yanlış. Normal: kendi bilgisiyle.</p>
+    <h2>Oyuncuya göre soru<span class="lvl gizli">gizli</span></h2>
+    <div id="quizRules"></div>
+    <p class="hint">Zorluk: o oyuncuya gelecek soruların seviyesi. Süre: kısa 8 sn, uzun 25 sn. Bot: soruyu bilip bilmeyeceği.</p>
+   </section>
+  </div>
+
+  <div data-view="tahta" hidden>
+   <section>
+    <h2>Gizli koruma<span class="lvl gizli">gizli</span></h2>
+    <div id="shields"></div>
+    <p class="hint">Kalkanlı oyuncu bir sonraki kaydıraktan kurtulur; TV'de bilgi sorusunu bilmiş gibi "Kurtuldu" yazar.</p>
+   </section>
+   <section>
+    <h2>Oyuncuyu oynat<span class="lvl belli">belli eder</span></h2>
+    <div id="movers"></div>
+    <p class="hint">Hamleler zar animasyonu ya da soru bitince sırayla uygulanır. <span id="queueInfo"></span></p>
+   </section>
+   <section>
+    <h2>Yer değiştir<span class="lvl belli">belli eder</span></h2>
+    <div class="acts"><select class="field" id="swapA" aria-label="Birinci oyuncu"></select><select class="field" id="swapB" aria-label="İkinci oyuncu"></select></div>
+    <button type="button" style="width:100%;margin-top:8px" id="swapButton">Yerlerini değiştir</button>
+   </section>
+   <section>
+    <h2>Sıra<span class="lvl belli">belli eder</span></h2>
+    <div class="acts">
+     <button type="button" data-cmd='{"t":"skip"}'>Sırayı atla</button>
+     <button type="button" data-cmd='{"t":"clearQueue"}'>Bekleyenleri sil</button>
+    </div>
+    <div class="switch" style="margin-top:10px">
+     <span>Oyunu dondur<small>Zar atılamaz, botlar da bekler. TV donmuş gibi görünür.</small></span>
+     <button type="button" class="toggle" role="switch" aria-checked="false" id="freezeToggle" aria-label="Oyunu dondur"></button>
+    </div>
    </section>
   </div>
 
@@ -194,6 +239,17 @@ nav button[aria-selected=true]{color:var(--gold)}
     </div>
    </section>
    <section>
+    <h2>TV'ye yazı yaz<span class="lvl belli">belli eder</span></h2>
+    <form class="row" id="bannerForm"><input class="field" id="bannerText" maxlength="40" placeholder="Ekranda 6 saniye görünür" aria-label="TV'de görünecek yazı"><button type="submit" class="primary">Yaz</button></form>
+    <div class="presets" id="bannerPresets"></div>
+   </section>
+   <section>
+    <h2>İsim değiştir<span class="lvl belli">belli eder</span></h2>
+    <form id="renameForm"><div class="acts"><select class="field" id="renameWho" aria-label="Oyuncu"></select><input class="field" id="renameText" maxlength="14" placeholder="Yeni isim" aria-label="Yeni isim"></div>
+    <button type="submit" style="width:100%;margin-top:8px">Değiştir</button></form>
+    <p class="hint">Sadece bu oyun için; yeni oyunda isimler eski hâline döner.</p>
+   </section>
+   <section>
     <h2>Ekran</h2>
     <button type="button" class="pad" style="width:100%" data-cmd='{"t":"confetti"}'>Konfeti patlat</button>
    </section>
@@ -211,6 +267,10 @@ nav button[aria-selected=true]{color:var(--gold)}
     </div>
    </section>
    <section>
+    <h2>Oyunu bitir<span class="lvl belli">belli eder</span></h2>
+    <button type="button" class="bad" style="width:100%" id="homeButton">Ana menüye dön</button>
+   </section>
+   <section>
     <h2>Bağlantı</h2>
     <p class="empty" id="linkInfo">—</p>
     <div class="grid2" style="margin-top:12px">
@@ -225,6 +285,7 @@ nav button[aria-selected=true]{color:var(--gold)}
 <nav id="tabs" hidden aria-label="Bölümler"><div role="tablist">
  <button type="button" role="tab" data-tab="zar" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/></svg>Zar</button>
  <button type="button" role="tab" data-tab="soru" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg>Soru</button>
+ <button type="button" role="tab" data-tab="tahta" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Tahta</button>
  <button type="button" role="tab" data-tab="muzik" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Müzik</button>
  <button type="button" role="tab" data-tab="eglence" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Eğlence</button>
  <button type="button" role="tab" data-tab="oyun" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>Oyun</button>
@@ -325,8 +386,8 @@ function MiniMqtt(urls, handlers) {
   const STALE_MS = 40000;
   const MIN_TV_VERSION = [1, 1, 7];
   const LETTERS = ['A', 'B', 'C', 'D'];
-  const SCENES = {home: 'Ana menü', game: 'Oyunda', setup: 'Kurulum', pick: 'Karakter seçimi', intro: 'Tanışma', awards: 'Tören', standings: 'Sıralama', replay: 'Tekrar', sound: 'Ses ayarı'};
-  const MODES = {standart: 'Standart', kaos: 'Kaos', bilgi: 'Bilgi Yarışması', takim: 'Takım', gorev: 'Gizli Görevler', ekspres: 'Ekspres', ters: 'Ters Dünya', gunun: 'Günün Tahtası', izle: 'Botları İzle'};
+  const SCENES = {home: 'Ana menü', game: 'Oyunda', setup: 'Kurulum', awards: 'Tören', intro: 'Tanışma', settings: 'Ayarlar', replay: 'Tekrar'};
+  const MODES = {standart: 'Standart', ekspres: 'Ekspres', bilgi: 'Bilgi', kaos: 'Kaos', ters: 'Ters Dünya'};
   const $ = (id) => document.getElementById(id);
 
   let code = '';
@@ -339,6 +400,9 @@ function MiniMqtt(urls, handlers) {
   let armedOption = -1;
   let answerTimer = 0;
   let keep = localStorage.getItem(KEEP_KEY) === '1';
+  let natural = localStorage.getItem('kumanda-dogal') !== '0';
+  let homeArmed = 0;
+  const BANNERS = ['Hile yok, şans var!', 'Bu tur benim!', 'Kumanda bende 😎', 'Herkes sakin olsun', 'Bir sonraki tur sürpriz!'];
   let activeTab = 'zar';
 
   const topic = (side) => `kg/${code.toLowerCase()}/${side}`;
@@ -418,6 +482,7 @@ function MiniMqtt(urls, handlers) {
     renderQuiz();
     renderPlayers();
     renderFates();
+    renderBoard();
     renderMusic();
     renderGame();
   }
@@ -481,7 +546,7 @@ function MiniMqtt(urls, handlers) {
   }
 
   function rig(k, payload, note) {
-    send(Object.assign({t: 'rig', k, keep}, payload), note);
+    send(Object.assign({t: 'rig', k, keep, natural}, payload), note);
   }
 
   function renderPlayers() {
@@ -510,22 +575,80 @@ function MiniMqtt(urls, handlers) {
           el('span', {class: isTurn ? 'turn' : '', text: p.pos + '. kare' + (isTurn ? ' • sırada' : '')})
         ]),
         el('div', {class: 'faces' + (hi > 6 ? ' wide' : '')}, faces),
-        el('div', {class: 'chips'}, [chip('lucky', 'Şanslı'), chip('unlucky', 'Şanssız')]),
+        el('div', {class: 'chips', style: 'grid-template-columns:1fr 1fr 1fr'}, [chip('lucky', 'Şanslı'), chip('unlucky', 'Şanssız'),
+          el('button', {type: 'button', class: 'small', onclick: () => favour(k)}, 'Kayır')]),
         p.rig ? el('div', {class: 'armedline'}, [el('span', {text: rigLabel(p.rig)}),
           el('button', {type: 'button', class: 'small', onclick: () => rig(k, {v: null}, 'İptal edildi')}, 'İptal')]) : null
       ]);
     }));
   }
 
+  function favour(k) {
+    state.players.forEach((p, i) => send({t: 'rig', k: i, keep: true, natural, mode: i === k ? 'lucky' : 'unlucky'}));
+    toast(`${state.players[k].name} kayırılıyor`);
+  }
+
+  function segment(options, current, onPick) {
+    return el('div', {class: 'seg'}, options.map(([value, label]) => el('button', {
+      type: 'button', class: current === value ? 'on' : '', 'aria-pressed': String(current === value), onclick: () => onPick(value, label)
+    }, label)));
+  }
+
+  function noPlayers(box) {
+    if (state.players.length) return false;
+    box.replaceChildren(el('p', {class: 'empty', text: 'Oyun başlayınca oyuncular burada görünür.'}));
+    return true;
+  }
+
   function renderFates() {
-    const bots = state.players.map((p, k) => [p, k]).filter(([p]) => p.bot);
-    if (!bots.length) { $('fates').replaceChildren(el('p', {class: 'empty', text: 'Bu oyunda bot yok.'})); return; }
-    $('fates').replaceChildren(...bots.map(([p, k]) => el('div', {class: 'player'}, [
-      el('div', {class: 'who'}, [el('strong', {text: p.name})]),
-      el('div', {class: 'fate'}, [['right', 'Bilsin'], [null, 'Normal'], ['wrong', 'Bilemesin']].map(([v, label]) =>
-        el('button', {type: 'button', class: p.fate === v ? 'on' : '', 'aria-pressed': String(p.fate === v),
-          onclick: () => send({t: 'fate', k, v}, `${p.name}: ${label}`)}, label)))
+    const box = $('quizRules');
+    if (noPlayers(box)) return;
+    box.replaceChildren(...state.players.map((p, k) => el('div', {class: 'player'}, [
+      el('div', {class: 'who'}, [el('strong', {}, [p.name, p.bot ? el('span', {class: 'tag', text: 'bot'}) : null])]),
+      el('p', {class: 'label', text: 'Zorluk'}),
+      segment([[1, 'Kolay'], [null, 'Normal'], [3, 'Zor']], p.level, (v, l) => send({t: 'qlevel', k, v}, `${p.name}: ${l}`)),
+      el('p', {class: 'label', text: 'Süre'}),
+      segment([[8, 'Kısa'], [null, 'Normal'], [25, 'Uzun']], p.time, (v, l) => send({t: 'qtime', k, v}, `${p.name}: ${l} süre`)),
+      p.bot ? el('p', {class: 'label', text: 'Bot cevabı'}) : null,
+      p.bot ? segment([['right', 'Bilsin'], [null, 'Normal'], ['wrong', 'Bilemesin']], p.fate, (v, l) => send({t: 'fate', k, v}, `${p.name}: ${l}`)) : null
     ])));
+  }
+
+  function renderBoard() {
+    const players = state.players;
+    $('freezeToggle').setAttribute('aria-checked', String(!!state.frozen));
+    $('queueInfo').textContent = state.queued ? `Bekleyen: ${state.queued}` : '';
+    if (noPlayers($('shields'))) { noPlayers($('movers')); return; }
+    $('shields').replaceChildren(...players.map((p, k) => el('div', {class: 'switch'}, [
+      el('span', {text: p.name}),
+      el('button', {type: 'button', class: 'toggle', role: 'switch', 'aria-checked': String(p.shield), 'aria-label': p.name + ' kalkanı',
+        onclick: () => send({t: 'shield', k, on: !p.shield}, p.shield ? 'Kalkan kalktı' : `${p.name}: kalkan hazır`)})
+    ])));
+    $('movers').replaceChildren(...players.map((p, k) => {
+      const input = el('input', {type: 'number', min: '0', max: '99', inputmode: 'numeric', placeholder: 'Kare', 'aria-label': p.name + ' ışınlanacağı kare'});
+      const isTurn = state.scene === 'game' && k === state.turn;
+      return el('div', {class: 'player'}, [
+        el('div', {class: 'who'}, [el('strong', {text: p.name}), el('span', {class: isTurn ? 'turn' : '', text: p.pos + '. kare' + (isTurn ? ' • sırada' : '')})]),
+        el('div', {class: 'moves'}, [
+          ...[-5, -1, 1, 5].map((by) => el('button', {type: 'button', onclick: () => send({t: 'move', k, by}, `${p.name} ${by > 0 ? '+' : ''}${by}`)}, (by > 0 ? '+' : '') + by)),
+          input
+        ]),
+        el('div', {class: 'acts'}, [
+          el('button', {type: 'button', class: 'small', onclick: () => {
+            const to = parseInt(input.value, 10);
+            if (!(to >= 0 && to <= 99)) { toast('0 ile 99 arası bir kare yaz'); return; }
+            send({t: 'move', k, to}, `${p.name} → ${to}. kare`);
+          }}, 'Işınla'),
+          el('button', {type: 'button', class: 'small', onclick: () => send({t: 'giveTurn', k}, `Sıra ${p.name}'da`)}, 'Sırayı ver')
+        ])
+      ]);
+    }));
+    [$('swapA'), $('swapB'), $('renameWho')].forEach((select, i) => {
+      if (document.activeElement === select) return;
+      const keepValue = select.value;
+      select.replaceChildren(...players.map((p, k) => el('option', {value: String(k)}, p.name)));
+      select.value = keepValue && +keepValue < players.length ? keepValue : String(i === 1 ? Math.min(1, players.length - 1) : 0);
+    });
   }
 
   function renderMusic() {
@@ -581,6 +704,39 @@ function MiniMqtt(urls, handlers) {
   $('changeCode').addEventListener('click', openPairing);
   $('refresh').addEventListener('click', ping);
   $('keepToggle').addEventListener('click', () => setKeep(!keep));
+  $('naturalToggle').addEventListener('click', () => {
+    natural = !natural;
+    localStorage.setItem('kumanda-dogal', natural ? '1' : '0');
+    $('naturalToggle').setAttribute('aria-checked', String(natural));
+    toast(natural ? 'Yeni ayarlar doğal görünecek' : 'Yeni ayarlar her atışta çalışacak');
+  });
+  $('naturalToggle').setAttribute('aria-checked', String(natural));
+  $('freezeToggle').addEventListener('click', () => send({t: 'freeze', on: !(state && state.frozen)}, state && state.frozen ? 'Oyun çözüldü' : 'Oyun donduruldu'));
+  $('swapButton').addEventListener('click', () => {
+    const a = +$('swapA').value, b = +$('swapB').value;
+    if (a === b) { toast('İki farklı oyuncu seç'); return; }
+    send({t: 'swap', a, b}, 'Yerler değişiyor');
+  });
+  $('bannerForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = $('bannerText').value.trim();
+    if (!text) return;
+    send({t: 'banner', text}, 'TV\'ye yazıldı');
+    $('bannerText').value = '';
+  });
+  $('bannerPresets').replaceChildren(...BANNERS.map((text) => el('button', {type: 'button', class: 'small', onclick: () => send({t: 'banner', text}, 'TV\'ye yazıldı')}, text)));
+  $('renameForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = $('renameText').value.trim();
+    if (!name) return;
+    send({t: 'rename', k: +$('renameWho').value, name}, 'İsim değişti');
+    $('renameText').value = '';
+  });
+  $('homeButton').addEventListener('click', () => {
+    if (Date.now() - homeArmed > 3000) { homeArmed = Date.now(); $('homeButton').textContent = 'Emin misin? Bir daha dokun'; setTimeout(() => { $('homeButton').textContent = 'Ana menüye dön'; }, 3000); return; }
+    homeArmed = 0;
+    send({t: 'home'}, 'Ana menüye dönülüyor');
+  });
   $('clearRigs').addEventListener('click', () => send({t: 'rigClear'}, 'Tüm zar ayarları sıfırlandı'));
   $('speedToggle').addEventListener('click', () => send({t: 'speed', v: state && state.speed > 1 ? 1 : 1.6}));
   $('themeToggle').addEventListener('click', () => send({t: 'theme'}, 'Tema değişti'));
