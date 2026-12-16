@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a17">
+<meta name="robots" content="noindex, nofollow">
+<title>Kumanda</title>
+<style>
+:root{--bg:#0f1a17;--surface:#17251f;--raised:#1f3129;--line:#2a3f36;--text:#eef4ee;--muted:#93a89c;--gold:#ffcf5a;--good:#5fd38d;--bad:#ff8f86;--radius:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:20px;margin:0;letter-spacing:.2px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#55625c;flex:none}
+.dot.on{background:var(--good);box-shadow:0 0 0 4px rgba(95,211,141,.15)}
+.dot.wait{background:var(--gold)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.row{display:flex;gap:10px}
+input{flex:1;min-width:0;background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:20px;letter-spacing:.3em;text-transform:uppercase;font-weight:700}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+button.primary{background:var(--gold);color:#2b2110;border-color:transparent;font-weight:700}
+button:disabled{opacity:.45}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.quiz{border-color:rgba(255,207,90,.5);background:linear-gradient(180deg,#2a2a17,#1b2419)}
+.quiz p{margin:0 0 12px;font-size:17px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--raised);margin-top:8px;color:var(--muted)}
+.opt b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:13px;flex:none}
+.opt.right{background:rgba(95,211,141,.16);color:var(--text);outline:2px solid var(--good)}
+.opt.right b{background:var(--good);color:#0d2416}
+.player{padding:12px 0;border-top:1px solid var(--line)}
+.player:first-of-type{border-top:0;padding-top:0}
+.who{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.who strong{font-size:17px}
+.who span{font-size:13px;color:var(--muted)}
+.turn{color:var(--gold)!important}
+.faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.faces.wide{grid-template-columns:repeat(6,1fr)}
+.faces button{padding:0;font-weight:700;font-size:17px}
+.faces button.set{background:var(--gold);color:#2b2110;border-color:transparent}
+.armed{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--gold)}
+.armed button{min-height:32px;padding:4px 10px;font-size:13px}
+.empty{color:var(--muted);font-size:14px;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>Kumanda</h1>
+  <div class="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Bağlı değil</span></div>
+ </header>
+
+ <section id="pairing" aria-labelledby="pairTitle">
+  <h2 id="pairTitle">TV kodu</h2>
+  <form class="row" id="pairForm">
+   <label for="code" hidden>TV kodu</label>
+   <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="K7Q2M" required pattern="[A-Za-z2-9]{5}">
+   <button class="primary" type="submit">Bağlan</button>
+  </form>
+  <p class="hint">Kod, TV'de ana menünün sağ altındaki satırın sonunda # işaretinden sonra yazar.</p>
+ </section>
+
+ <section id="quizCard" class="quiz" hidden aria-live="assertive">
+  <h2 id="quizTitle">Soru</h2>
+  <p id="quizText"></p>
+  <div id="quizOptions"></div>
+ </section>
+
+ <section id="playersCard" hidden>
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+   <h2 style="margin:0">Sıradaki zar</h2>
+   <button id="refresh" type="button" aria-label="TV durumunu yenile">Yenile</button>
+  </div>
+  <div id="players"></div>
+  <p class="hint">Seçtiğin sayı o oyuncunun sıradaki atışında gelir, sonra normale döner.</p>
+ </section>
+</main>
+<script>
+// Küçük MQTT 3.1.1 istemcisi (WebSocket üstünden, QoS 0). TV (eski tarayıcı) ve telefon paneli aynı kodu kullanır; ES5.
+// Kullanım: var link=MiniMqtt(['wss://broker.emqx.io:8084/mqtt'], {onMessage:function(topic,text){}, onState:function(up){}});
+//           link.subscribe('konu'); link.publish('konu','metin');
+function MiniMqtt(urls, handlers) {
+  var socket = null, urlIndex = 0, retryMs = 2000, pingTimer = 0, alive = false, closed = false;
+  var subscriptions = [], packetId = 1;
+  function utf8(text) {
+    var bin = unescape(encodeURIComponent(text)), out = [];
+    for (var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i));
+    return out;
+  }
+  function fromUtf8(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    try { return decodeURIComponent(escape(bin)); } catch (e) { return bin; }
+  }
+  function str(text) { var b = utf8(text); return [b.length >> 8, b.length & 255].concat(b); }
+  function packet(type, body) {
+    var len = body.length, head = [type];
+    do { var digit = len % 128; len = Math.floor(len / 128); head.push(len > 0 ? digit | 128 : digit); } while (len > 0);
+    return new Uint8Array(head.concat(body));
+  }
+  function send(bytes) { if (socket && socket.readyState === 1) socket.send(bytes); }
+  function sendSubscribe(topic) {
+    packetId = packetId % 65000 + 1;
+    send(packet(0x82, [packetId >> 8, packetId & 255].concat(str(topic), [0])));
+  }
+  function connect() {
+    if (closed) return;
+    var clientId = 'kg' + Math.random().toString(36).slice(2, 12);
+    try { socket = new WebSocket(urls[urlIndex % urls.length], 'mqtt'); } catch (e) { return retry(); }
+    socket.binaryType = 'arraybuffer';
+    socket.onopen = function () {
+      send(packet(0x10, str('MQTT').concat([4, 2, 0, 60], str(clientId))));
+    };
+    socket.onmessage = function (event) {
+      var data = new Uint8Array(event.data), offset = 0;
+      while (offset < data.length) {
+        var type = data[offset] & 0xf0, mult = 1, len = 0, pos = offset + 1, byte;
+        do { byte = data[pos++]; len += (byte & 127) * mult; mult *= 128; } while (byte & 128);
+        var body = data.subarray(pos, pos + len);
+        if (type === 0x20) {
+          alive = true; retryMs = 2000;
+          for (var i = 0; i < subscriptions.length; i++) sendSubscribe(subscriptions[i]);
+          clearInterval(pingTimer);
+          pingTimer = setInterval(function () { send(new Uint8Array([0xc0, 0])); }, 30000);
+          if (handlers.onState) handlers.onState(true);
+        } else if (type === 0x30) {
+          var tlen = (body[0] << 8) | body[1];
+          var topic = fromUtf8(body.subarray(2, 2 + tlen));
+          var qos = (data[offset] >> 1) & 3, start = 2 + tlen + (qos ? 2 : 0);
+          if (handlers.onMessage) handlers.onMessage(topic, fromUtf8(body.subarray(start)));
+        }
+        offset = pos + len;
+      }
+    };
+    socket.onclose = function () {
+      clearInterval(pingTimer);
+      if (alive && handlers.onState) handlers.onState(false);
+      alive = false; socket = null; urlIndex++;
+      retry();
+    };
+    socket.onerror = function () { try { socket.close(); } catch (e) {} };
+  }
+  function retry() {
+    if (closed) return;
+    setTimeout(connect, retryMs);
+    retryMs = Math.min(60000, retryMs * 2);
+  }
+  connect();
+  return {
+    subscribe: function (topic) { subscriptions.push(topic); if (alive) sendSubscribe(topic); },
+    publish: function (topic, text) {
+      if (!alive) return false;
+      send(packet(0x30, str(topic).concat(utf8(text))));
+      return true;
+    },
+    connected: function () { return alive; },
+    close: function () { closed = true; clearInterval(pingTimer); if (socket) socket.close(); }
+  };
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081'];
+  const STORAGE_KEY = 'kumanda-kod';
+  const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{5}$/;
+  const TV_TIMEOUT_MS = 6000;
+  const $ = (id) => document.getElementById(id);
+
+  let code = '';
+  let link = null;
+  let state = null;
+  let lastQuizId = null;
+  let answerTimer = 0;
+
+  const topic = (side) => `kg/${code.toLowerCase()}/${side}`;
+
+  function setStatus(kind, label) {
+    $('dot').className = 'dot' + (kind ? ' ' + kind : '');
+    $('statusText').textContent = label;
+  }
+
+  function send(command) {
+    if (!link || !link.publish(topic('k'), JSON.stringify(command))) setStatus('', 'Aktarıcıya bağlanılamadı, tekrar deneniyor…');
+  }
+
+  function ping() {
+    if (!code || !link || !link.connected()) return;
+    setStatus('wait', 'TV aranıyor…');
+    send({ t: 'ping' });
+    clearTimeout(answerTimer);
+    answerTimer = setTimeout(() => {
+      if (!state) setStatus('', 'TV yanıt vermiyor. Oyun açık mı, kod doğru mu?');
+    }, TV_TIMEOUT_MS);
+  }
+
+  function connect() {
+    if (link) link.close();
+    state = null;
+    setStatus('wait', 'Bağlanıyor…');
+    link = MiniMqtt(BROKERS, {
+      onState: (up) => { if (up) ping(); else setStatus('', 'Bağlantı koptu, yeniden deneniyor…'); },
+      onMessage: (_, text) => {
+        let message;
+        try { message = JSON.parse(text); } catch { return; }
+        if (message.t === 'state') receive(message);
+      }
+    });
+    link.subscribe(topic('t'));
+  }
+
+  function receive(next) {
+    clearTimeout(answerTimer);
+    state = next;
+    setStatus('on', `TV bağlı • v${next.v}`);
+    $('pairing').hidden = true;
+    renderQuiz(next.quiz);
+    renderPlayers(next);
+  }
+
+  function renderQuiz(quiz) {
+    const card = $('quizCard');
+    if (!quiz) { card.hidden = true; lastQuizId = null; return; }
+    if (quiz.id !== lastQuizId && navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    lastQuizId = quiz.id;
+    const player = state.players[quiz.player];
+    $('quizTitle').textContent = `${quiz.kind === 'slide' ? 'Kaydırak sorusu' : 'Bonus soru'} • ${player ? player.name : ''}`;
+    $('quizText').textContent = quiz.text;
+    const list = $('quizOptions');
+    list.replaceChildren(...quiz.options.map((option, index) => {
+      const row = document.createElement('div');
+      row.className = 'opt' + (index === quiz.answer ? ' right' : '');
+      const letter = document.createElement('b');
+      letter.textContent = 'ABCD'[index];
+      row.append(letter, document.createTextNode(option));
+      return row;
+    }));
+    card.hidden = false;
+  }
+
+  function renderPlayers(current) {
+    const [min, max] = current.range;
+    const wrap = $('players');
+    const rows = current.players.map((player, index) => {
+      const row = document.createElement('div');
+      row.className = 'player';
+      const who = document.createElement('div');
+      who.className = 'who';
+      const name = document.createElement('strong');
+      name.textContent = player.name;
+      const info = document.createElement('span');
+      info.textContent = `${player.pos}. kare${player.bot ? ' • bot' : ''}${current.turn === index && current.scene === 'game' ? ' • sırada' : ''}`;
+      if (current.turn === index && current.scene === 'game') info.classList.add('turn');
+      who.append(name, info);
+
+      const faces = document.createElement('div');
+      faces.className = 'faces';
+      for (let value = min; value <= max; value++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = value;
+        button.setAttribute('aria-label', `${player.name} sıradaki zar ${value}`);
+        if (player.rig === value) button.classList.add('set');
+        button.addEventListener('click', () => {
+          button.disabled = true;
+          send({ t: 'rig', k: index, v: player.rig === value ? null : value });
+        });
+        faces.append(button);
+      }
+      row.append(who, faces);
+
+      if (player.rig != null) {
+        const armed = document.createElement('div');
+        armed.className = 'armed';
+        armed.textContent = `Sıradaki atış: ${player.rig}`;
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.textContent = 'İptal';
+        cancel.addEventListener('click', () => send({ t: 'rig', k: index, v: null }));
+        armed.append(cancel);
+        row.append(armed);
+      }
+      return row;
+    });
+    wrap.replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('p'), { className: 'empty', textContent: 'Oyuncu yok.' })]));
+    $('playersCard').hidden = false;
+  }
+
+  function start(nextCode) {
+    code = nextCode;
+    localStorage.setItem(STORAGE_KEY, code);
+    connect();
+  }
+
+  $('pairForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = $('code').value.trim().toUpperCase();
+    if (!CODE_PATTERN.test(value)) { setStatus('', 'Kod 5 karakter olmalı'); return; }
+    start(value);
+  });
+  $('refresh').addEventListener('click', ping);
+  $('statusText').addEventListener('click', () => { $('pairing').hidden = false; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && code) ping(); });
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved && CODE_PATTERN.test(saved)) { $('code').value = saved; start(saved); }
+})();
+</script>
+</body>
+</html>
